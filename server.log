@@ -1,0 +1,34 @@
+
+> ai-communication-hub@0.1.0 dev
+> next dev --turbopack
+
+   ▲ Next.js 15.5.6 (Turbopack)
+   - Local:        http://localhost:3000
+   - Network:      http://169.254.0.21:3000
+
+ ✓ Starting...
+ ✓ Ready in 1508ms
+ ○ Compiling / ...
+ ✓ Compiled / in 9.1s
+ ⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:3000". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+ GET / 200 in 10136ms
+ GET / 200 in 339ms
+ ⚠ Cross origin request detected from ai-communication-hub.lindy.site to /_next/* resource. In a future major version of Next.js, you will need to explicitly configure "allowedDevOrigins" in next.config to allow this.
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+ ○ Compiling /favicon.ico ...
+ ✓ Compiled /favicon.ico in 685ms
+ GET /favicon.ico 200 in 1036ms
+   Reload env: .env
+   Reload env: .env.local
+   Reload env: .env.local
+   Reload env: .env
+ ✓ Compiled in 214ms
+ ⚠ metadataBase property in metadata export is not set for resolving social open graph or twitter images, using "http://localhost:3000". See https://nextjs.org/docs/app/api-reference/functions/generate-metadata#metadatabase
+ GET / 200 in 1074ms
+ GET / 200 in 425ms
+ GET / 200 in 1573ms
+ GET /favicon.ico 200 in 477ms
+ GET / 200 in 235ms
+ GET /favicon.ico 200 in 265ms
+ GET / 200 in 241ms
+ GET / 200 in 234ms

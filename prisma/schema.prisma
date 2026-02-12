@@ -1,0 +1,214 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User Model - Represents a user account in the system
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  connectedAccounts ConnectedAccount[]
+  messages          Message[]
+  tasks             Task[]
+  suggestedReplies  SuggestedReply[]
+}
+
+// ConnectedAccount Model - User's connection to external platforms
+model ConnectedAccount {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  platform          String
+  accountEmail      String?
+  accountName       String?
+  
+  oauthToken        String?   @db.Text
+  oauthRefreshToken String?   @db.Text
+  expiresAt         DateTime?
+  
+  apiKey            String?   @db.Text
+  botToken          String?   @db.Text
+  
+  lastSynced        DateTime?
+  syncStatus        String    @default("idle")
+  syncError         String?   @db.Text
+  
+  isConnected       Boolean   @default(false)
+  connectionError   String?   @db.Text
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  messages          Message[]
+  webhookEvents     WebhookEvent[]
+
+  @@unique([userId, platform, accountEmail])
+}
+
+// Message Model - Normalized messages from all platforms
+model Message {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  accountId         String
+  account           ConnectedAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  platform          String
+  platformMessageId String
+  
+  sender            String
+  senderName        String?
+  senderAvatar      String?
+  
+  subject           String?
+  body              String    @db.Text
+  
+  summary           String?   @db.Text
+  priority          String    @default("medium")
+  sentiment         String?
+  
+  read              Boolean   @default(false)
+  starred           Boolean   @default(false)
+  archived          Boolean   @default(false)
+  
+  receivedAt        DateTime
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  tasks             Task[]
+  suggestedReplies  SuggestedReply[]
+
+  @@unique([accountId, platformMessageId])
+  @@index([userId])
+  @@index([accountId])
+  @@index([receivedAt])
+}
+
+// Task Model - Auto-generated tasks from messages
+model Task {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  messageId         String?
+  message           Message?  @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  title             String
+  description       String?   @db.Text
+  priority          String    @default("medium")
+  
+  completed         Boolean   @default(false)
+  completedAt       DateTime?
+  
+  dueDate           DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([completed])
+}
+
+// SuggestedReply Model - AI-generated reply suggestions
+model SuggestedReply {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  messageId         String
+  message           Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  replyText         String    @db.Text
+  
+  confidenceScore   Float     @default(0.5)
+  
+  accepted          Boolean   @default(false)
+  rejected          Boolean   @default(false)
+  sent              Boolean   @default(false)
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([messageId])
+}
+
+// WebhookEvent Model - Webhook events from platforms
+model WebhookEvent {
+  id                String    @id @default(cuid())
+  accountId         String
+  account           ConnectedAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  platform          String
+  eventType         String
+  eventData         String    @db.Text
+  
+  processed         Boolean   @default(false)
+  processedAt       DateTime?
+  error             String?   @db.Text
+  
+  createdAt         DateTime  @default(now())
+
+  @@index([accountId])
+  @@index([processed])
+}
+
+// SyncLog Model - Tracks sync history
+model SyncLog {
+  id                String    @id @default(cuid())
+  accountId         String
+  
+  platform          String
+  startedAt         DateTime
+  completedAt       DateTime?
+  
+  messagesAdded     Int       @default(0)
+  messagesUpdated   Int       @default(0)
+  error             String?   @db.Text
+  
+  createdAt         DateTime  @default(now())
+
+  @@index([accountId])
+  @@index([createdAt])
+}
+
+// Analytics Model - Aggregated analytics data
+model Analytics {
+  id                String    @id @default(cuid())
+  userId            String
+  
+  date              DateTime
+  
+  totalMessages     Int       @default(0)
+  unreadMessages    Int       @default(0)
+  
+  gmailCount        Int       @default(0)
+  outlookCount      Int       @default(0)
+  slackCount        Int       @default(0)
+  whatsappCount     Int       @default(0)
+  teamsCount        Int       @default(0)
+  telegramCount     Int       @default(0)
+  
+  highPriority      Int       @default(0)
+  mediumPriority    Int       @default(0)
+  lowPriority       Int       @default(0)
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId])
+}
